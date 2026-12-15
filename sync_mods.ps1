@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-  Zero-install Windows Prism Launcher Pre-launch mod sync for mcmods.
+  Zero-install Windows Prism Launcher Pre-launch mod sync for mcmods (v1.1).
+  Handles bracketed filenames like [fabric]ctov-*.jar and PowerShell 5.1 text/plain JSON.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File "sync_mods.ps1" -Manifest "https://raw.githubusercontent.com/USER/REPO/main/manifest.json"
@@ -15,6 +16,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -22,166 +24,215 @@ function Write-SyncLog([string]$Msg) {
     Write-Host "[mcmods-sync] $Msg"
 }
 
-if (-not $ModsDir) {
-    if ($env:INST_MC_DIR) {
-        $ModsDir = Join-Path $env:INST_MC_DIR "mods"
-    } else {
-        Write-SyncLog "ERROR: Pass -ModsDir or run as a Prism Launcher Pre-launch command."
-        exit 0
-    }
+function New-SyncWebClient {
+    $wc = New-Object System.Net.WebClient
+    $wc.Headers.Add("User-Agent", "mcmods-sync-ps/1.1")
+    return $wc
 }
 
-if (-not (Test-Path $ModsDir)) {
-    New-Item -ItemType Directory -Path $ModsDir -Force | Out-Null
-}
-
-$StatePath = Join-Path $ModsDir ".mcmods-sync-state.json"
-$PrevSynced = @{}
-$JarCache = @{}
-
-if (Test-Path $StatePath) {
+function Get-Sha1Hex([string]$LiteralFile) {
+    $sha1 = [System.Security.Cryptography.SHA1]::Create()
     try {
-        $rawState = Get-Content -Raw -Path $StatePath | ConvertFrom-Json
-        if ($rawState.synced_files) {
-            foreach ($f in $rawState.synced_files) { $PrevSynced[$f] = $true }
-        }
-        if ($rawState.jar_cache) {
-            foreach ($p in $rawState.jar_cache.PSObject.Properties) {
-                $JarCache[$p.Name] = @{
-                    sig    = [string]$p.Value.sig
-                    sha1   = [string]$p.Value.sha1
-                    mod_id = $p.Value.mod_id
-                }
-            }
-        }
-    } catch {}
+        $stream = [System.IO.File]::OpenRead($LiteralFile)
+        try {
+            $bytes = $sha1.ComputeHash($stream)
+            return ([System.BitConverter]::ToString($bytes) -replace "-", "").ToLowerInvariant()
+        } finally { $stream.Dispose() }
+    } finally { $sha1.Dispose() }
+}
+
+function Replace-FileSafe([string]$Src, [string]$Dest) {
+    if ([System.IO.File]::Exists($Dest)) {
+        [System.IO.File]::Delete($Dest)
+    }
+    [System.IO.File]::Move($Src, $Dest)
 }
 
 try {
-    $data = Invoke-RestMethod -Uri $Manifest -TimeoutSec 6 -Headers @{ "User-Agent" = "mcmods-sync-ps/1.0" }
-} catch {
-    Write-SyncLog "Could not reach manifest ($($_.Exception.Message)) -- skipping sync so Minecraft can still launch."
-    exit 0
-}
-
-$Wanted = @()
-foreach ($m in $data.mods) {
-    if ($m.environment -ne "server") {
-        $Wanted += $m
+    if (-not $ModsDir) {
+        if ($env:INST_MC_DIR) {
+            $ModsDir = Join-Path $env:INST_MC_DIR "mods"
+        } else {
+            Write-SyncLog "ERROR: Pass -ModsDir or run as a Prism Launcher Pre-launch command."
+            exit 0
+        }
     }
-}
 
-$WantedByName = @{}
-$WantedById = @{}
-foreach ($m in $Wanted) {
-    $WantedByName[$m.filename] = $m
-    if ($m.mod_id) { $WantedById[$m.mod_id] = $m }
-}
-
-function Inspect-LocalJar([System.IO.FileInfo]$File) {
-    $sig = "$($File.LastWriteTimeUtc.Ticks):$($File.Length)"
-    if ($JarCache.ContainsKey($File.Name) -and $JarCache[$File.Name].sig -eq $sig) {
-        return $JarCache[$File.Name]
+    if (-not [System.IO.Directory]::Exists($ModsDir)) {
+        [System.IO.Directory]::CreateDirectory($ModsDir) | Out-Null
     }
-    $hash = (Get-FileHash -Path $File.FullName -Algorithm SHA1).Hash.ToLowerInvariant()
-    $modId = $null
-    try {
-        $zip = [System.IO.Compression.ZipFile]::OpenRead($File.FullName)
+
+    $StatePath = Join-Path $ModsDir ".mcmods-sync-state.json"
+    $PrevSynced = @{}
+    $JarCache = @{}
+
+    if ([System.IO.File]::Exists($StatePath)) {
         try {
-            $entry = $zip.GetEntry("fabric.mod.json")
-            if ($entry) {
-                $reader = New-Object System.IO.StreamReader($entry.Open())
-                try {
-                    $meta = $reader.ReadToEnd() | ConvertFrom-Json
-                    if ($meta.id) { $modId = [string]$meta.id }
-                } finally { $reader.Dispose() }
+            $rawState = [System.IO.File]::ReadAllText($StatePath) | ConvertFrom-Json
+            if ($rawState.synced_files) {
+                foreach ($f in $rawState.synced_files) { $PrevSynced[[string]$f] = $true }
             }
-        } finally { $zip.Dispose() }
-    } catch {}
-    $info = @{ sig = $sig; sha1 = $hash; mod_id = $modId }
-    $JarCache[$File.Name] = $info
-    return $info
-}
-
-$LocalFiles = Get-ChildItem -Path $ModsDir -Filter "*.jar" -File
-$LocalInfo = @{}
-foreach ($fi in $LocalFiles) {
-    $LocalInfo[$fi.Name] = Inspect-LocalJar $fi
-}
-
-# Prune stale cache keys
-foreach ($k in @($JarCache.Keys)) {
-    if (-not $LocalInfo.ContainsKey($k)) { $JarCache.Remove($k) }
-}
-
-$ToDownload = @()
-foreach ($m in $Wanted) {
-    $loc = $LocalInfo[$m.filename]
-    if ($loc -and $loc.sha1 -eq ([string]$m.sha1).ToLowerInvariant()) { continue }
-    $ToDownload += $m
-}
-
-$ToRemove = @()
-foreach ($fname in $LocalInfo.Keys) {
-    if ($WantedByName.ContainsKey($fname)) { continue }
-    $mid = $LocalInfo[$fname].mod_id
-    if (($mid -and $WantedById.ContainsKey($mid)) -or $PrevSynced.ContainsKey($fname)) {
-        $ToRemove += $fname
+            if ($rawState.jar_cache) {
+                foreach ($p in $rawState.jar_cache.PSObject.Properties) {
+                    $JarCache[$p.Name] = @{
+                        sig    = [string]$p.Value.sig
+                        sha1   = [string]$p.Value.sha1
+                        mod_id = $p.Value.mod_id
+                    }
+                }
+            }
+        } catch {}
     }
-}
 
-if ($ToDownload.Count -eq 0 -and $ToRemove.Count -eq 0) {
-    Write-SyncLog "Already up to date ($($Wanted.Count) server mods matched)."
-    if (-not $DryRun) {
-        @{ synced_files = @($WantedByName.Keys | Sort-Object); jar_cache = $JarCache } |
-            ConvertTo-Json -Depth 4 | Set-Content -Path $StatePath -Encoding UTF8
-    }
-    exit 0
-}
-
-Write-SyncLog "Syncing $($ToDownload.Count) new/updated mod(s), cleaning up $($ToRemove.Count) old jar(s)..."
-if ($DryRun) {
-    foreach ($m in $ToDownload) { Write-SyncLog "  [dry-run] + $($m.filename)" }
-    foreach ($f in $ToRemove) { Write-SyncLog "  [dry-run] - $f" }
-    exit 0
-}
-
-$Errors = @()
-foreach ($m in $ToDownload) {
-    $dest = Join-Path $ModsDir $m.filename
-    $tmp = "$dest.part"
+    # raw.githubusercontent.com serves text/plain, so always parse JSON explicitly (PowerShell 5.1 safe)
     try {
-        Invoke-WebRequest -Uri $m.url -OutFile $tmp -TimeoutSec 90 -UseBasicParsing -Headers @{ "User-Agent" = "mcmods-sync-ps/1.0" }
-        $gotHash = (Get-FileHash -Path $tmp -Algorithm SHA1).Hash.ToLowerInvariant()
-        if ($m.sha1 -and $gotHash -ne ([string]$m.sha1).ToLowerInvariant()) {
-            throw "SHA-1 mismatch for $($m.filename)"
-        }
-        Move-Item -Path $tmp -Destination $dest -Force
-        Write-SyncLog "  + $($m.filename)"
+        $wc = New-SyncWebClient
+        try {
+            $rawJson = $wc.DownloadString($Manifest)
+        } finally { $wc.Dispose() }
+        $data = $rawJson | ConvertFrom-Json
     } catch {
-        if (Test-Path $tmp) { Remove-Item -Path $tmp -Force -ErrorAction SilentlyContinue }
-        $Errors += "$($m.filename): $($_.Exception.Message)"
-        Write-SyncLog "  ! Failed $($m.filename): $($_.Exception.Message)"
+        Write-SyncLog "Could not reach manifest ($($_.Exception.Message)) -- skipping sync so Minecraft can still launch."
+        exit 0
     }
-}
 
-if ($Errors.Count -eq 0) {
-    foreach ($f in $ToRemove) {
-        $p = Join-Path $ModsDir $f
-        if (Test-Path $p) {
-            Remove-Item -Path $p -Force
-            Write-SyncLog "  - $f"
+    if (-not $data -or -not $data.mods) {
+        Write-SyncLog "Manifest had no mods list -- skipping sync."
+        exit 0
+    }
+
+    $Wanted = @()
+    foreach ($m in $data.mods) {
+        if ($m.environment -ne "server") {
+            $Wanted += $m
         }
     }
-    foreach ($m in $ToDownload) {
-        $fi = Get-Item -Path (Join-Path $ModsDir $m.filename) -ErrorAction SilentlyContinue
-        if ($fi) { $null = Inspect-LocalJar $fi }
+
+    $WantedByName = @{}
+    $WantedById = @{}
+    foreach ($m in $Wanted) {
+        $WantedByName[[string]$m.filename] = $m
+        if ($m.mod_id) { $WantedById[[string]$m.mod_id] = $m }
     }
-    @{ synced_files = @($WantedByName.Keys | Sort-Object); jar_cache = $JarCache } |
-        ConvertTo-Json -Depth 4 | Set-Content -Path $StatePath -Encoding UTF8
-    Write-SyncLog "Sync complete!"
-} else {
-    Write-SyncLog "Sync finished with $($Errors.Count) error(s); kept old jars untouched."
+
+    function Inspect-LocalJar([System.IO.FileInfo]$File) {
+        $sig = "$($File.LastWriteTimeUtc.Ticks):$($File.Length)"
+        if ($JarCache.ContainsKey($File.Name) -and $JarCache[$File.Name].sig -eq $sig) {
+            return $JarCache[$File.Name]
+        }
+        $hash = Get-Sha1Hex $File.FullName
+        $modId = $null
+        try {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($File.FullName)
+            try {
+                $entry = $zip.GetEntry("fabric.mod.json")
+                if ($entry) {
+                    $reader = New-Object System.IO.StreamReader($entry.Open())
+                    try {
+                        $meta = $reader.ReadToEnd() | ConvertFrom-Json
+                        if ($meta.id) { $modId = [string]$meta.id }
+                    } finally { $reader.Dispose() }
+                }
+            } finally { $zip.Dispose() }
+        } catch {}
+        $info = @{ sig = $sig; sha1 = $hash; mod_id = $modId }
+        $JarCache[$File.Name] = $info
+        return $info
+    }
+
+    $LocalFiles = @(Get-ChildItem -LiteralPath $ModsDir -Filter "*.jar" -File)
+    $LocalInfo = @{}
+    foreach ($fi in $LocalFiles) {
+        $LocalInfo[$fi.Name] = Inspect-LocalJar $fi
+    }
+
+    foreach ($k in @($JarCache.Keys)) {
+        if (-not $LocalInfo.ContainsKey($k)) { $JarCache.Remove($k) }
+    }
+
+    $ToDownload = @()
+    foreach ($m in $Wanted) {
+        $fname = [string]$m.filename
+        $loc = $LocalInfo[$fname]
+        $expectedSha = if ($m.sha1) { ([string]$m.sha1).ToLowerInvariant() } else { "" }
+        if ($loc -and $expectedSha -and $loc.sha1 -eq $expectedSha) { continue }
+        $ToDownload += $m
+    }
+
+    $ToRemove = @()
+    foreach ($fname in $LocalInfo.Keys) {
+        if ($WantedByName.ContainsKey($fname)) { continue }
+        $mid = $LocalInfo[$fname].mod_id
+        if (($mid -and $WantedById.ContainsKey($mid)) -or $PrevSynced.ContainsKey($fname)) {
+            $ToRemove += $fname
+        }
+    }
+
+    if ($ToDownload.Count -eq 0 -and $ToRemove.Count -eq 0) {
+        Write-SyncLog "Already up to date ($($Wanted.Count) server mods matched)."
+        if (-not $DryRun) {
+            $outJson = @{ synced_files = @($WantedByName.Keys | Sort-Object); jar_cache = $JarCache } | ConvertTo-Json -Depth 4
+            [System.IO.File]::WriteAllText($StatePath, $outJson, [System.Text.Encoding]::UTF8)
+        }
+        exit 0
+    }
+
+    Write-SyncLog "Syncing $($ToDownload.Count) new/updated mod(s), cleaning up $($ToRemove.Count) old jar(s)..."
+    if ($DryRun) {
+        foreach ($m in $ToDownload) { Write-SyncLog "  [dry-run] + $($m.filename)" }
+        foreach ($f in $ToRemove) { Write-SyncLog "  [dry-run] - $f" }
+        exit 0
+    }
+
+    $Errors = @()
+    foreach ($m in $ToDownload) {
+        $fname = [string]$m.filename
+        $dest = Join-Path $ModsDir $fname
+        $tmp = "$dest.part"
+        try {
+            if (-not $m.url) { throw "Missing download URL" }
+            $wc = New-SyncWebClient
+            try {
+                $wc.DownloadFile(([string]$m.url), $tmp)
+            } finally { $wc.Dispose() }
+            $gotHash = Get-Sha1Hex $tmp
+            $expectedSha = if ($m.sha1) { ([string]$m.sha1).ToLowerInvariant() } else { "" }
+            if ($expectedSha -and $gotHash -ne $expectedSha) {
+                throw "SHA-1 mismatch for $fname"
+            }
+            Replace-FileSafe $tmp $dest
+            Write-SyncLog "  + $fname"
+        } catch {
+            if ([System.IO.File]::Exists($tmp)) {
+                try { [System.IO.File]::Delete($tmp) } catch {}
+            }
+            $Errors += "$fname`: $($_.Exception.Message)"
+            Write-SyncLog "  ! Failed $fname`: $($_.Exception.Message)"
+        }
+    }
+
+    if ($Errors.Count -eq 0) {
+        foreach ($f in $ToRemove) {
+            $p = Join-Path $ModsDir $f
+            if ([System.IO.File]::Exists($p)) {
+                [System.IO.File]::Delete($p)
+                Write-SyncLog "  - $f"
+            }
+        }
+        foreach ($m in $ToDownload) {
+            $p = Join-Path $ModsDir ([string]$m.filename)
+            if ([System.IO.File]::Exists($p)) {
+                $null = Inspect-LocalJar (New-Object System.IO.FileInfo($p))
+            }
+        }
+        $outJson = @{ synced_files = @($WantedByName.Keys | Sort-Object); jar_cache = $JarCache } | ConvertTo-Json -Depth 4
+        [System.IO.File]::WriteAllText($StatePath, $outJson, [System.Text.Encoding]::UTF8)
+        Write-SyncLog "Sync complete!"
+    } else {
+        Write-SyncLog "Sync finished with $($Errors.Count) error(s); kept old jars untouched."
+    }
+} catch {
+    Write-SyncLog "Sync warning: $($_.Exception.Message) -- launching Minecraft anyway."
 }
 
 exit 0
