@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "published_at": "2026-12-15T04:12:36Z",
+  "published_at": "2026-12-15T04:37:31Z",
   "pack_name": "Welcome to THE UniQ World",
   "minecraft_version": "1.21.11",
   "mod_loader": "fabric",
   "loader_version": "0.19.5",
-  "mod_count": 125,
+  "mod_count": 126,
   "mods": [
     {
       "filename": "AdvancementPlaques-1.21.11-fabric-1.7.0.jar",
@@ -946,6 +946,16 @@
       "version": "1.21.4-1.6",
       "environment": "*",
       "url": "https://cdn.modrinth.com/data/s4B19O5h/versions/qpozrox2/mcwbyg-fabric-1.21.4-1.6.jar"
+    },
+    {
+      "filename": "mezz_config-1.21.11-fabric-0.7.4.jar",
+      "sha1": "e7441d817f61a0e1a3d585b78104c6f96e8ee9d1",
+      "size": 395155,
+      "mod_id": "mezz_config",
+      "name": "MezzConfig",
+      "version": "0.7.4",
+      "environment": "*",
+      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/ysWZKEk7/mezz_config-1.21.11-fabric-0.7.4.jar"
     },
     {
       "filename": "midnightlib-fabric-1.10.1+1.21.11.jar",
