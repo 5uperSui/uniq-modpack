@@ -1,22 +1,13 @@
 {
   "schema_version": 1,
-  "published_at": "2026-12-15T05:13:53Z",
+  "published_at": "2026-12-16T00:18:43Z",
   "pack_name": "Welcome to THE UniQ World",
   "minecraft_version": "1.21.11",
   "mod_loader": "fabric",
   "loader_version": "0.19.5",
-  "mod_count": 125,
+  "exclude_client_mods": true,
+  "mod_count": 101,
   "mods": [
-    {
-      "filename": "AdvancementPlaques-1.21.11-fabric-1.7.0.jar",
-      "sha1": "cca5d8ff3dabc3677f97a4fa426f2336d78e1d18",
-      "size": 196120,
-      "mod_id": "advancementplaques",
-      "name": "Advancement Plaques",
-      "version": "1.7.0",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/9NM0dXub/versions/mQqsSCBL/AdvancementPlaques-1.21.11-fabric-1.7.0.jar"
-    },
     {
       "filename": "Almanac-1.21.11-x-fabric-1.6.2.jar",
       "sha1": "a502baf3cf4ecf8312e7986a88dce69836df729a",
@@ -36,26 +27,6 @@
       "version": "21.11.1",
       "environment": "*",
       "url": "https://cdn.modrinth.com/data/bbGCtEvb/versions/rbHOYHpD/ArmorStatues-v21.11.1-mc1.21.11-Fabric.jar"
-    },
-    {
-      "filename": "BetterAdvancements-Fabric-1.21.11-0.4.8.54.jar",
-      "sha1": "b816a30ec627c4a45a6ee4cf62d8b1c31e42d7e5",
-      "size": 103189,
-      "mod_id": "betteradvancements",
-      "name": "Better Advancements",
-      "version": "0.4.8.54",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/Q2OqKxDG/versions/8im6QWDT/BetterAdvancements-Fabric-1.21.11-0.4.8.54.jar"
-    },
-    {
-      "filename": "BetterF3-17.0.0-Fabric-1.21.11.jar",
-      "sha1": "e1c57a6377d12d6d26c039d317eec00ae7f08e2b",
-      "size": 1714229,
-      "mod_id": "betterf3",
-      "name": "BetterF3",
-      "version": "17.0.0",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/8shC1gFX/versions/Qw1nhj7u/BetterF3-17.0.0-Fabric-1.21.11.jar"
     },
     {
       "filename": "BiomesOPlenty-fabric-1.21.11-21.11.0.33.jar",
@@ -88,16 +59,6 @@
       "url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/OgBE8Rz4/Clumps-fabric-1.21.11-29.0.0.1.jar"
     },
     {
-      "filename": "Controlling-fabric-1.21.11-29.0.1.jar",
-      "sha1": "afbbbb9248d9afe6224886c62ee1b35732f056f3",
-      "size": 83259,
-      "mod_id": "controlling",
-      "name": "Controlling",
-      "version": "29.0.1",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/xv94TkTM/versions/A6W4m3vi/Controlling-fabric-1.21.11-29.0.1.jar"
-    },
-    {
       "filename": "Corgilib-Fabric-1.21.11-9.0.0.1.jar",
       "sha1": "523b53ebb6142080b1ab9971ac6042cd25215572",
       "size": 685864,
@@ -126,26 +87,6 @@
       "version": "21.11.1",
       "environment": "*",
       "url": "https://cdn.modrinth.com/data/oOi0CKes/versions/ho1J3cSF/DiagonalWindows-v21.11.1-mc1.21.11-Fabric.jar"
-    },
-    {
-      "filename": "EffectInsights-v21.11.4-mc1.21.11-Fabric.jar",
-      "sha1": "0898c9c11095b7e9045353343da38ec744b1e625",
-      "size": 104443,
-      "mod_id": "effectinsights",
-      "name": "Effect Insights",
-      "version": "21.11.4",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/Kw73iLDq/versions/SiOvFe9P/EffectInsights-v21.11.4-mc1.21.11-Fabric.jar"
-    },
-    {
-      "filename": "Essential_1-5-3_fabric_1-21-11.jar",
-      "sha1": "f8dd305576a585d6d76334f63a4c7f41e30618a8",
-      "size": 54223327,
-      "mod_id": "essential-container",
-      "name": "Essential Mod",
-      "version": "1.0.0",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/k2ZPuTBm/versions/V5kejaea/Essential_1-5-3_fabric_1-21-11.jar"
     },
     {
       "filename": "ExplorersCompass-1.21.11-2.5.1-fabric.jar",
@@ -218,26 +159,6 @@
       "url": "https://cdn.modrinth.com/data/5faXoLqX/versions/LLsFLOI1/Iceberg-1.21.11-fabric-1.4.0.2.jar"
     },
     {
-      "filename": "ImmediatelyFast-Fabric-1.14.4+1.21.11.jar",
-      "sha1": "f8b73455a14b575fb6627076a4a422140844895e",
-      "size": 310833,
-      "mod_id": "immediatelyfast",
-      "name": "ImmediatelyFast",
-      "version": "1.14.4+1.21.11",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/H6kGSQ5g/ImmediatelyFast-Fabric-1.14.4%2B1.21.11.jar"
-    },
-    {
-      "filename": "InventoryProfilesNext-fabric-1.21.11-2.2.6.jar",
-      "sha1": "0abb512cdd1cd8ea473c13a809b44a993ab05f51",
-      "size": 1331339,
-      "mod_id": "inventoryprofilesnext",
-      "name": "Inventory Profiles Next",
-      "version": "2.2.6",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/O7RBXm3n/versions/YKjWPbto/InventoryProfilesNext-fabric-1.21.11-2.2.6.jar"
-    },
-    {
       "filename": "IronChests-2.0.5.jar",
       "sha1": "1760a9a0ff70df1090f4a8f863c4639905383d01",
       "size": 685245,
@@ -278,16 +199,6 @@
       "url": "https://cdn.modrinth.com/data/AVq17PqV/versions/RhFHpbMN/LeavesBeGone-v21.11.0-mc1.21.11-Fabric.jar"
     },
     {
-      "filename": "LegendaryTooltips-1.21.11-fabric-1.6.0.1.jar",
-      "sha1": "dc50c4df74c632209df5417b9665c1344b180e62",
-      "size": 68049,
-      "mod_id": "legendarytooltips",
-      "name": "Legendary Tooltips",
-      "version": "1.6.0.1",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/atHH8NyV/versions/nsPLQdW4/LegendaryTooltips-1.21.11-fabric-1.6.0.1.jar"
-    },
-    {
       "filename": "LetMeDespawn-1.21.11-x-fabric-1.6.2.jar",
       "sha1": "c8f0b955d47e182e27929c1240efdaa09a6d10b9",
       "size": 17789,
@@ -296,16 +207,6 @@
       "version": "1.6.2",
       "environment": "*",
       "url": "https://cdn.modrinth.com/data/vE2FN5qn/versions/7gmpSYHk/LetMeDespawn-1.21.11-x-fabric-1.6.2.jar"
-    },
-    {
-      "filename": "MouseTweaks-fabric-mc1.21.11-2.30.jar",
-      "sha1": "86515de45fe960bd717deea0954055106e857b81",
-      "size": 75618,
-      "mod_id": "mousetweaks",
-      "name": "Mouse Tweaks",
-      "version": "2.30",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/i1duwnJl/MouseTweaks-fabric-mc1.21.11-2.30.jar"
     },
     {
       "filename": "NaturesCompass-1.21.11-2.5.0-fabric.jar",
@@ -348,16 +249,6 @@
       "url": "https://cdn.modrinth.com/data/g8NOG5OR/versions/HCBmuNcP/Oh-The-Trees-Youll-Grow-fabric-1.21.11-9.1.3.jar"
     },
     {
-      "filename": "Prism-1.21.11-fabric-1.1.0.jar",
-      "sha1": "1d97d2665a0b3dd33994b3a68cbc585292016180",
-      "size": 61068,
-      "mod_id": "prism",
-      "name": "Prism",
-      "version": "1.1.0",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/1OE8wbN0/versions/QaLPTxR5/Prism-1.21.11-fabric-1.1.0.jar"
-    },
-    {
       "filename": "PuzzlesLib-v21.11.13-mc1.21.11-Fabric.jar",
       "sha1": "f99cbbaf6e14929b842cfb025840e61fdfa9b1e1",
       "size": 1118666,
@@ -366,16 +257,6 @@
       "version": "21.11.13",
       "environment": "*",
       "url": "https://cdn.modrinth.com/data/QAGBst4M/versions/xTX7sOwU/PuzzlesLib-v21.11.13-mc1.21.11-Fabric.jar"
-    },
-    {
-      "filename": "Searchables-fabric-1.21.11-1.0.4.jar",
-      "sha1": "32d0edf6f65aa9d7b33312a14cd5125aad189850",
-      "size": 79919,
-      "mod_id": "searchables",
-      "name": "Searchables",
-      "version": "1.0.4",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/fuuu3xnx/versions/8t7XWQgt/Searchables-fabric-1.21.11-1.0.4.jar"
     },
     {
       "filename": "TerraBlender-fabric-1.21.11-21.11.0.0.jar",
@@ -528,16 +409,6 @@
       "url": "https://cdn.modrinth.com/data/e0M1UDsY/versions/e4SDY5SX/collective-1.21.11-8.32.jar"
     },
     {
-      "filename": "continuity-3.0.1-beta.1+1.21.11.jar",
-      "sha1": "51d34c3f2035db0c7fca321b2d94f01b5167707c",
-      "size": 997125,
-      "mod_id": "continuity",
-      "name": "Continuity",
-      "version": "3.0.1-beta.1+1.21.11",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/1IjD5062/versions/mX1iknM1/continuity-3.0.1-beta.1%2B1.21.11.jar"
-    },
-    {
       "filename": "cratedelight-26.07.01-1.21.7-fabric.jar",
       "sha1": "7af0908d28a8dc7857e9381a6a8419ddfe8001e7",
       "size": 202786,
@@ -558,16 +429,6 @@
       "url": "https://cdn.modrinth.com/data/cl223EMc/versions/1NM741mO/cristellib-fabric-1.21.11-3.1.7.jar"
     },
     {
-      "filename": "cwb-5.0.0+1.21.11.fabric.jar",
-      "sha1": "3097e866abb675d73d9ec3b00f43078d6e8ae831",
-      "size": 88896,
-      "mod_id": "cwb",
-      "name": "Cubes Without Borders",
-      "version": "5.0.0+1.21.11.fabric",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/ETlrkaYF/versions/AUqG5Vea/cwb-5.0.0%2B1.21.11.fabric.jar"
-    },
-    {
       "filename": "doubledoors-1.21.11-7.2.jar",
       "sha1": "941050bf7cd6eb1950b5329d34536a5b91cc5a55",
       "size": 78341,
@@ -578,16 +439,6 @@
       "url": "https://cdn.modrinth.com/data/JrvR9OHr/versions/roVanbyg/doubledoors-1.21.11-7.2.jar"
     },
     {
-      "filename": "dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar",
-      "sha1": "2e5ab45e69b43812491cfa34f8f7a4ce7623c233",
-      "size": 219961,
-      "mod_id": "dynamic_fps",
-      "name": "Dynamic FPS",
-      "version": "3.11.6",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/Fab7e5Th/dynamic-fps-3.11.6%2Bminecraft-1.21.11-fabric.jar"
-    },
-    {
       "filename": "enchanted-vertical-slabs-2.6.5-fabric-mc1.21.11.jar",
       "sha1": "f79fdb76c17d632ca56bd84f07c6923a210653c8",
       "size": 272195,
@@ -596,36 +447,6 @@
       "version": null,
       "environment": "*",
       "url": "https://cdn.modrinth.com/data/TG1cHkRf/versions/LmDV1Uwd/enchanted-vertical-slabs-2.6.5-fabric-mc1.21.11.jar"
-    },
-    {
-      "filename": "enchdesc-fabric-1.21.11-21.11.2.jar",
-      "sha1": "4b3b3151a64170435294e3939b4e120328b9c9ea",
-      "size": 82178,
-      "mod_id": "enchdesc",
-      "name": "Enchantment Descriptions",
-      "version": "21.11.2",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/UVtY3ZAC/versions/NvvMHtHw/enchdesc-fabric-1.21.11-21.11.2.jar"
-    },
-    {
-      "filename": "entity_model_features-3.3.16-1.21.11-fabric.jar",
-      "sha1": "29a06a7f368dd572df9110848940ef31ea0992a4",
-      "size": 691599,
-      "mod_id": "entity_model_features",
-      "name": "[EMF] Entity Model Features",
-      "version": "3.3.16",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/GkOTuKXP/entity_model_features-3.3.16-1.21.11-fabric.jar"
-    },
-    {
-      "filename": "entity_texture_features-7.2.9-1.21.11-fabric.jar",
-      "sha1": "3fe2d9e50016bc88b75bc955043e2ef86f835a69",
-      "size": 819573,
-      "mod_id": "entity_texture_features",
-      "name": "[ETF] Entity Texture Features",
-      "version": "7.2.9",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/H0iZ5f6d/entity_texture_features-7.2.9-1.21.11-fabric.jar"
     },
     {
       "filename": "entityculling-fabric-1.12.3-mc1.21.11.jar",
@@ -738,16 +559,6 @@
       "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/Ii0gP3D8/ferritecore-8.2.0-fabric.jar"
     },
     {
-      "filename": "freecam-fabric-1.6.1+mc1.21.11.jar",
-      "sha1": "d815bce93e25d7d13670b47309596fbf60bbdd8c",
-      "size": 2046646,
-      "mod_id": "freecam",
-      "name": "Freecam",
-      "version": "1.6.1",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/XeEZ3fK2/versions/VrlfiEBJ/freecam-fabric-1.6.1%2Bmc1.21.11.jar"
-    },
-    {
       "filename": "fsit-2.9.2+mc1.21.11.jar",
       "sha1": "ba836e4c73d230a2067c9127abd3773e36f7a30a",
       "size": 927891,
@@ -778,16 +589,6 @@
       "url": "https://cdn.modrinth.com/data/neH5ooPP/versions/BRYPx4OF/invrestore-0.1.8.jar"
     },
     {
-      "filename": "iris-fabric-1.10.8+mc1.21.11.jar",
-      "sha1": "acfbe6d065b6c35d85c14da04d35e073363f3acf",
-      "size": 2807718,
-      "mod_id": "iris",
-      "name": "Iris Shaders",
-      "version": "1.10.8+mc1.21.11",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/ka9PDlsN/iris-fabric-1.10.8%2Bmc1.21.11.jar"
-    },
-    {
       "filename": "jei-1.21.11-fabric-27.55.0.122.jar",
       "sha1": "d217ef1a870aa3c7d11105c3164cdc17dc980ca4",
       "size": 7132734,
@@ -806,26 +607,6 @@
       "version": "3.4.1",
       "environment": "*",
       "url": "https://cdn.modrinth.com/data/9Pk89J3g/versions/HO3uqVsV/justenoughbreeding-fabric-1.21.11-3.4.1.jar"
-    },
-    {
-      "filename": "lambdynamiclights-4.9.1+1.21.11.jar",
-      "sha1": "f22487846158f62b3485a5a0723ba048326ac00f",
-      "size": 2144865,
-      "mod_id": "lambdynlights",
-      "name": "LambDynamicLights - Dynamic Lights",
-      "version": "4.9.1+1.21.11",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/yBW8D80W/versions/5Tp7kdU0/lambdynamiclights-4.9.1%2B1.21.11.jar"
-    },
-    {
-      "filename": "libIPN-fabric-1.21.11-6.6.3.jar",
-      "sha1": "e4fd1f06b1e717be8545fc9769422fb964c33df4",
-      "size": 635283,
-      "mod_id": "libipn",
-      "name": "libIPN",
-      "version": "6.6.3",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/onSQdWhM/versions/ByG214OZ/libIPN-fabric-1.21.11-6.6.3.jar"
     },
     {
       "filename": "lithium-fabric-0.21.4+mc1.21.11.jar",
@@ -978,16 +759,6 @@
       "url": "https://cdn.modrinth.com/data/lXDzrLAm/versions/Y5zVlNji/moarconcrete-1.6.0.jar"
     },
     {
-      "filename": "modmenu-17.1.0-beta.2.jar",
-      "sha1": "f1231667fbc8407aac21d4310430e1d2cdd0f16b",
-      "size": 957629,
-      "mod_id": "modmenu",
-      "name": "Mod Menu",
-      "version": "17.1.0-beta.2",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/fgxpDAZu/modmenu-17.1.0-beta.2.jar"
-    },
-    {
       "filename": "more_armor_trims-1.5.4-1.21.11.jar",
       "sha1": "3b4fb584f27b9358f273b3d57ea6943876597f41",
       "size": 221599,
@@ -1116,16 +887,6 @@
       "version": "1.12.0",
       "environment": "*",
       "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/3hDVDLMp/skinlayers3d-fabric-1.12.0-mc1.21.11.jar"
-    },
-    {
-      "filename": "sodium-fabric-0.8.12+mc1.21.11.jar",
-      "sha1": "4d80592bef36674e7469ae2737a7704b826289ae",
-      "size": 1905890,
-      "mod_id": "sodium",
-      "name": "Sodium",
-      "version": "0.8.12+mc1.21.11",
-      "environment": "client",
-      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/NFkjnzWE/sodium-fabric-0.8.12%2Bmc1.21.11.jar"
     },
     {
       "filename": "sound-physics-remastered-fabric-1.21.11-1.5.5.jar",
