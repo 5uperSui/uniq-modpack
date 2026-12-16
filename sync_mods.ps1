@@ -1,7 +1,9 @@
 <#
 .SYNOPSIS
-  Zero-install Windows Prism Launcher Pre-launch mod sync for mcmods (v1.1).
-  Handles bracketed filenames like [fabric]ctov-*.jar and PowerShell 5.1 text/plain JSON.
+  Zero-install Windows Prism Launcher Pre-launch mod sync for mcmods (v1.2).
+  - Handles bracketed filenames like [fabric]ctov-*.jar and PS 5.1 JSON.
+  - Cleans up renamed mod IDs via manifest `replaces_files` / `replaces_ids`.
+  - Guarantees players' own personal mods & shaders are NEVER touched.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File "sync_mods.ps1" -Manifest "https://raw.githubusercontent.com/USER/REPO/main/manifest.json"
@@ -26,7 +28,7 @@ function Write-SyncLog([string]$Msg) {
 
 function New-SyncWebClient {
     $wc = New-Object System.Net.WebClient
-    $wc.Headers.Add("User-Agent", "mcmods-sync-ps/1.1")
+    $wc.Headers.Add("User-Agent", "mcmods-sync-ps/1.2")
     return $wc
 }
 
@@ -78,13 +80,13 @@ try {
                         sig    = [string]$p.Value.sig
                         sha1   = [string]$p.Value.sha1
                         mod_id = $p.Value.mod_id
+                        env    = if ($p.Value.env) { [string]$p.Value.env } else { "*" }
                     }
                 }
             }
         } catch {}
     }
 
-    # raw.githubusercontent.com serves text/plain, so always parse JSON explicitly (PowerShell 5.1 safe)
     try {
         $wc = New-SyncWebClient
         try {
@@ -101,6 +103,7 @@ try {
         exit 0
     }
 
+    $ExcludeClient = [bool]$data.exclude_client_mods
     $Wanted = @()
     foreach ($m in $data.mods) {
         if ($m.environment -ne "server") {
@@ -110,18 +113,27 @@ try {
 
     $WantedByName = @{}
     $WantedById = @{}
+    $ReplacesFiles = @{}
+    $ReplacesIds = @{}
     foreach ($m in $Wanted) {
         $WantedByName[[string]$m.filename] = $m
         if ($m.mod_id) { $WantedById[[string]$m.mod_id] = $m }
+        if ($m.replaces_files) {
+            foreach ($rf in $m.replaces_files) { $ReplacesFiles[[string]$rf] = $true }
+        }
+        if ($m.replaces_ids) {
+            foreach ($ri in $m.replaces_ids) { $ReplacesIds[[string]$ri] = $true }
+        }
     }
 
     function Inspect-LocalJar([System.IO.FileInfo]$File) {
         $sig = "$($File.LastWriteTimeUtc.Ticks):$($File.Length)"
-        if ($JarCache.ContainsKey($File.Name) -and $JarCache[$File.Name].sig -eq $sig) {
+        if ($JarCache.ContainsKey($File.Name) -and $JarCache[$File.Name].sig -eq $sig -and $JarCache[$File.Name].env) {
             return $JarCache[$File.Name]
         }
         $hash = Get-Sha1Hex $File.FullName
         $modId = $null
+        $envVal = "*"
         try {
             $zip = [System.IO.Compression.ZipFile]::OpenRead($File.FullName)
             try {
@@ -131,11 +143,14 @@ try {
                     try {
                         $meta = $reader.ReadToEnd() | ConvertFrom-Json
                         if ($meta.id) { $modId = [string]$meta.id }
+                        if ($meta.environment -is [string] -and $meta.environment.Trim()) {
+                            $envVal = $meta.environment.Trim().ToLowerInvariant()
+                        }
                     } finally { $reader.Dispose() }
                 }
             } finally { $zip.Dispose() }
         } catch {}
-        $info = @{ sig = $sig; sha1 = $hash; mod_id = $modId }
+        $info = @{ sig = $sig; sha1 = $hash; mod_id = $modId; env = $envVal }
         $JarCache[$File.Name] = $info
         return $info
     }
@@ -160,16 +175,23 @@ try {
     }
 
     $ToRemove = @()
+    $PersonalKept = 0
     foreach ($fname in $LocalInfo.Keys) {
         if ($WantedByName.ContainsKey($fname)) { continue }
-        $mid = $LocalInfo[$fname].mod_id
-        if (($mid -and $WantedById.ContainsKey($mid)) -or $PrevSynced.ContainsKey($fname)) {
+        $loc = $LocalInfo[$fname]
+        $mid = $loc.mod_id
+        $isReplaced = ($mid -and ($WantedById.ContainsKey($mid) -or $ReplacesIds.ContainsKey($mid))) -or $ReplacesFiles.ContainsKey($fname)
+        $isDroppedServer = $PrevSynced.ContainsKey($fname) -and -not ($ExcludeClient -and $loc.env -eq "client")
+        if ($isReplaced -or $isDroppedServer) {
             $ToRemove += $fname
+        } else {
+            $PersonalKept++
         }
     }
 
     if ($ToDownload.Count -eq 0 -and $ToRemove.Count -eq 0) {
-        Write-SyncLog "Already up to date ($($Wanted.Count) server mods matched)."
+        $note = if ($PersonalKept -gt 0) { " Kept $PersonalKept personal mod(s) untouched." } else { "" }
+        Write-SyncLog "Already up to date ($($Wanted.Count) server mods matched).$note"
         if (-not $DryRun) {
             $outJson = @{ synced_files = @($WantedByName.Keys | Sort-Object); jar_cache = $JarCache } | ConvertTo-Json -Depth 4
             [System.IO.File]::WriteAllText($StatePath, $outJson, [System.Text.Encoding]::UTF8)
@@ -181,6 +203,7 @@ try {
     if ($DryRun) {
         foreach ($m in $ToDownload) { Write-SyncLog "  [dry-run] + $($m.filename)" }
         foreach ($f in $ToRemove) { Write-SyncLog "  [dry-run] - $f" }
+        if ($PersonalKept -gt 0) { Write-SyncLog "  [dry-run] Kept $PersonalKept personal mod(s) untouched." }
         exit 0
     }
 
@@ -227,7 +250,8 @@ try {
         }
         $outJson = @{ synced_files = @($WantedByName.Keys | Sort-Object); jar_cache = $JarCache } | ConvertTo-Json -Depth 4
         [System.IO.File]::WriteAllText($StatePath, $outJson, [System.Text.Encoding]::UTF8)
-        Write-SyncLog "Sync complete!"
+        $note = if ($PersonalKept -gt 0) { " Kept $PersonalKept personal mod(s) untouched." } else { "" }
+        Write-SyncLog "Sync complete!$note"
     } else {
         Write-SyncLog "Sync finished with $($Errors.Count) error(s); kept old jars untouched."
     }
